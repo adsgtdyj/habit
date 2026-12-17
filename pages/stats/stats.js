@@ -129,6 +129,70 @@ Page({
   },
 
   onImportData() {
+    wx.showActionSheet({
+      itemList: ['从聊天文件导入', '从剪贴板导入', '分块粘贴（HABIT i/n）'],
+      success: (res) => {
+        if (res.tapIndex === 0) this._importFromFile();
+        else if (res.tapIndex === 1) this._importFromClipboard();
+        else this._importFromClipboard();
+      },
+      fail: () => {}
+    });
+  },
+
+  // 从微信聊天文件里选一个 .json 导入（微信「文件传输助手」发过来即可）
+  _importFromFile() {
+    wx.chooseMessageFile({
+      count: 1,
+      type: 'file',
+      extension: ['json'],
+      success: (res) => {
+        const file = (res.tempFiles || [])[0];
+        if (!file || !file.path) {
+          wx.showToast({ title: '未选择文件', icon: 'none' });
+          return;
+        }
+        wx.showLoading({ title: '读取中...', mask: true });
+        wx.getFileSystemManager().readFile({
+          filePath: file.path,
+          encoding: 'utf8',
+          success: (r) => {
+            wx.hideLoading();
+            // 去掉 BOM（部分编辑器/Windows 记事本会带）
+            let text = String(r.data || '').replace(/^\uFEFF/, '').trim();
+            if (!text) {
+              wx.showToast({ title: '文件内容为空', icon: 'none' });
+              return;
+            }
+            // 兼容有人把 "HABIT i/n" 头也存进文件的情况：单个文件只认 JSON 本体
+            const head = /^HABIT\s+\d+\s*\/\s*\d+\r?\n/.exec(text);
+            if (head) text = text.slice(head[0].length);
+            this._confirmAndImport(text);
+          },
+          fail: (err) => {
+            wx.hideLoading();
+            console.error('readFile fail:', err);
+            wx.showModal({
+              title: '读取文件失败',
+              content: (err && err.errMsg) || '请确认选的是 .json 文件，或改用剪贴板导入。',
+              showCancel: false
+            });
+          }
+        });
+      },
+      fail: (err) => {
+        if (err && err.errMsg && err.errMsg.indexOf('cancel') !== -1) return;
+        console.error('chooseMessageFile fail:', err);
+        wx.showModal({
+          title: '选择文件失败',
+          content: (err && err.errMsg) || '可以先在「文件传输助手」给自己发一份 .json 文件，再回来选它。',
+          showCancel: false
+        });
+      }
+    });
+  },
+
+  _importFromClipboard() {
     wx.getClipboardData({
       success: (r) => {
         const text = (r.data || '').trim();
