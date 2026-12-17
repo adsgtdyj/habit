@@ -22,7 +22,17 @@ for (let i = start; i < src.length; i++) {
 if (fnEnd === -1) { console.error('函数未闭合'); process.exit(1); }
 const fnCode = src.slice(start, fnEnd + 1);
 
-const buildSystemPrompt = new Function('todayStr', fnCode + '\nreturn buildSystemPrompt;')(() => '2026-09-16');
+// buildSystemPrompt 依赖 todayStr / dayStrOffset（chat/index.js 里定义）；
+// 这里注入固定值，避免拼函数时缺少依赖。
+const days = {};
+const buildSystemPrompt = new Function('todayStr', 'dayStrOffset', fnCode + '\nreturn buildSystemPrompt;')(
+  () => '2026-09-16',
+  (offset) => {
+    const base = new Date(2026, 8, 16);
+    base.setDate(base.getDate() + (offset || 0));
+    return base.getFullYear() + '-' + String(base.getMonth() + 1).padStart(2, '0') + '-' + String(base.getDate()).padStart(2, '0');
+  }
+);
 
 const base = {
   habits: [{ id: 'h1', name: '每日读书', icon: 'book', plan: null }],

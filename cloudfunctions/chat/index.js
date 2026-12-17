@@ -12,9 +12,19 @@ const RELAY_INVITE_CODE = (process.env.RELAY_INVITE_CODE || '').replace(/[\r\n\t
 const RELAY_MODEL = (process.env.RELAY_MODEL || 'deepseek-chat').trim();
 const RELAY_TIMEOUT = parseInt(process.env.RELAY_TIMEOUT || '45000', 10);
 
+// 云函数运行在 UTC，必须手工换算成北京时间再取日期：
+// 否则北京 00:00-08:00 期间 todayStr() 会落在昨天，连胜和"今日待办"全部错位一天。
+// 与 reminder/gapAlert 的 beijingNow() 写法保持一致。
+function pad2(n) { return String(n).padStart(2, '0'); }
+function beijingNow() { return new Date(Date.now() + 8 * 3600 * 1000); }
 function todayStr() {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const d = beijingNow();
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+// 北京时间的日期字符串（偏移 offsetDays 天），替代 toISOString 的 UTC 截断
+function dayStrOffset(offsetDays) {
+  const d = new Date(beijingNow().getTime() + (offsetDays || 0) * 86400000);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
 }
 
 function calcStats(habits, checkins) {
@@ -27,10 +37,10 @@ function calcStats(habits, checkins) {
     if (hCheckins.length === 0) { habitStreaks[h.id] = 0; continue; }
     const dates = [...new Set(hCheckins.map(c => c.date))].sort();
     let streak = 0;
-    const d = new Date(t);
-    while (dates.includes(d.toISOString().slice(0, 10))) {
+    // 逐日回溯用北京时间日期（dayStrOffset），不用 UTC 的 toISOString 截断
+    for (let i = 0; ; i++) {
+      if (!dates.includes(dayStrOffset(-i))) break;
       streak++;
-      d.setDate(d.getDate() - 1);
     }
     habitStreaks[h.id] = streak;
     if (streak > maxStreak) maxStreak = streak;
@@ -99,8 +109,7 @@ ${checkins.filter(c => c.date === t).map(c => {
 ${(() => {
   const days = [];
   for (let i = 6; i >= 0; i--) {
-    const dd = new Date(); dd.setDate(dd.getDate() - i);
-    const ds = dd.toISOString().slice(0, 10);
+    const ds = dayStrOffset(-i);
     const cs = checkins.filter(c => c.date === ds);
     if (cs.length === 0) continue;
     const line = cs.map(c => {
@@ -127,7 +136,7 @@ action 类型：
 - cancel_checkin: data = { habitId }
 - create_habit: data = { name, icon, frequency, weekdays?, reminder?, plan? }
     · icon 从这些 key 里选一个：fitness/book/water/stretch/moon/music/pen/apple/run/palette/note/pill/leaf/sun/target/heart（读书→book，健身→fitness，喝水→water，跑步→run，拉伸/冥想→stretch，吃药→pill，写作→pen，其它选最贴切的，实在没有用 target）
-    · frequency: "daily"（每天）| "weekly"（每周）| "custom"（自定义星期，此时 weekdays 填 1-7 的数组，1=周一）
+    · frequency: "daily"（每天）| "weekdays"（工作日，周一到周五）| "custom"（自定义星期，此时 weekdays 填 1-7 的数组，1=周一）
     · reminder: "HH:MM" 提醒时间，用户没提就省略
     · plan.items: [{ text: "计划要点" }]，如"每天读10页"→[{ text: "每天读10页" }]
     · 不要自己编 ID，系统会自动分配

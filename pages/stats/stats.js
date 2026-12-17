@@ -74,7 +74,7 @@ Page({
   },
 
   _fmtFreq(h) {
-    if (h.frequency === 'weekly') return '每周';
+    if (h.frequency === 'weekdays') return '工作日';
     if (h.frequency === 'custom' && h.weekdays && h.weekdays.length) return '每周' + h.weekdays.length + '天';
     return '每天';
   },

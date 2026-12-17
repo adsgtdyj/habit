@@ -54,7 +54,10 @@ Page({
 
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const cutoff = thirtyDaysAgo.toISOString().slice(0, 10);
+    // 本地日期拼接，不用 toISOString()——那是 UTC 日期，北京 00:00-08:00 会差一天
+    const cutoff = thirtyDaysAgo.getFullYear() + '-' +
+      String(thirtyDaysAgo.getMonth() + 1).padStart(2, '0') + '-' +
+      String(thirtyDaysAgo.getDate()).padStart(2, '0');
     const habitRates = habits.map(h => {
       const hc = checkins.filter(c => c.habitId === h.id && c.date >= cutoff);
       const createdAt = h.createdAt || today;

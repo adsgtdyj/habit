@@ -509,7 +509,9 @@ function processAction(action) {
       const name = (d.name != null ? String(d.name) : '').trim();
       if (name) {
         const validIcon = HABIT_EMOJIS.hasOwnProperty(d.icon);
-        const freq = ['daily', 'weekly', 'custom'].indexOf(d.frequency) !== -1 ? d.frequency : 'daily';
+        // 合法频率与编辑页一致：daily / weekdays / custom（历史 weekly 归一为 weekdays）
+        let freq = ['daily', 'weekdays', 'custom'].indexOf(d.frequency) !== -1 ? d.frequency : 'daily';
+        if (d.frequency === 'weekly') freq = 'weekdays';
         const COLORS = ['#6366f1','#8b5cf6','#ec4899','#f97316','#f59e0b','#10b981','#14b8a6','#0d9488','#3b82f6','#ef4444','#84cc16','#eab308'];
         const rawItems = (d.plan && Array.isArray(d.plan.items)) ? d.plan.items : [];
         const items = rawItems.map((it, i) => ({

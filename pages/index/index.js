@@ -241,6 +241,9 @@ Page({
       wx.showToast({ title: '数据加载中，稍等一秒再打卡', icon: 'none' });
       return;
     }
+    // 防双击/重入：确认后立即把 checkinHabit 置空（setData 是异步的，快速双击会带着旧
+    // checkinIsDone=false 再进一次，toggleCheckin 会把刚打的卡撤销掉）。置空后重入直接 return。
+    if (this._checkinBusy) return;
     if (checkinIsDone) {
       // 更新备注 + 完成项（乐观更新：本地同步改完立即反馈，云端保存后台进行）
       const data = store.getData();
@@ -248,7 +251,7 @@ Page({
       if (c) {
         c.note = (checkinNote || '').trim();
         c.selectedItems = checkinSelectedItems || [];
-        this.setData({ checkinVisible: false });
+        this.setData({ checkinVisible: false, checkinHabit: null });
         this._refreshData();
         store.saveToServer().then(() => {
           wx.showToast({ title: '已更新', icon: 'success' });
@@ -256,15 +259,17 @@ Page({
       }
       return;
     }
+    this._checkinBusy = true;
     // 微信限制：订阅授权窗必须由用户点击同步触发（setTimeout/回调后再调会报
     // can only be invoked by user TAP gesture），所以先弹授权，再走打卡流程。
     const subPromise = checkinHabit.reminder ? subscribe.refillOnTap() : Promise.resolve(0);
     // 乐观更新：toggleCheckin 的本地变更是同步完成的，UI 无需等 51KB 整包
     // PUT 云端往返（1-3 秒）才反馈——立即关面板、刷新、播放动效，失败再提示。
     const saveP = store.toggleCheckin(checkinHabit.id, (checkinNote || '').trim(), checkinSelectedItems || []);
-    this.setData({ checkinVisible: false });
+    this.setData({ checkinVisible: false, checkinHabit: null });
     this._refreshData();
     this._showCheckinSuccess(checkinHabit.id);
+    this._checkinBusy = false;
     saveP.catch((err) => {
       console.error('checkin save fail', err);
       wx.showToast({ title: '打卡已记录，云端同步失败', icon: 'none', duration: 2500 });

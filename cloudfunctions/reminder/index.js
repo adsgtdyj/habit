@@ -108,6 +108,8 @@ exports.main = async () => {
       const wds = item.weekdays || [];
       if (wds.length > 0 && !wds.includes(weekday)) continue;
     }
+    // weekdays 频率 = 周一至周五；周末不推
+    if (item.frequency === 'weekdays' && weekday > 5) continue;
     // 今天已经推过就跳过
     if (item.lastPushedDate === today) continue;
 
