@@ -18,7 +18,6 @@
 .cal-day.level2{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff}
 .cal-day.level3{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff}
 .cal-day.today{font-weight:800;box-shadow:inset 0 0 0 4rpx rgba(99,102,241,0.45)}
-.cal-day.has-note::after{content:'';position:absolute;bottom:12rpx;width:12rpx;height:12rpx;border-radius:6rpx;background:#ec4899}
 .cal-day.selected{box-shadow:inset 0 0 0 4rpx #6366f1,0 8rpx 24rpx rgba(99,102,241,0.25);transform:translateY(-2rpx)}
 .cal-stats{background:rgba(255,255,255,0.85);border-radius:48rpx;margin:32rpx 40rpx;padding:36rpx 40rpx;box-shadow:0 16rpx 64rpx rgba(99,102,241,0.1)}
 .stat-row{display:flex;justify-content:space-between;align-items:center}
