@@ -183,9 +183,21 @@ Page({
       fail: (err) => {
         if (err && err.errMsg && err.errMsg.indexOf('cancel') !== -1) return;
         console.error('chooseMessageFile fail:', err);
+        const em = (err && err.errMsg) || '';
+        // 隐私声明缺失：mp 后台「设置 → 服务内容声明 → 用户隐私保护指引」需要勾上
+        // 「选中的文件」这一条（wx.chooseMessageFile 对应），审核通过才放行。
+        if (em.indexOf('api scope is not declared') !== -1) {
+          wx.showModal({
+            title: '还没开通「选聊天文件」权限',
+            content: '小程序管理后台的隐私指引里还没声明「选中的文件」这一项。\n\n处理办法：登录 mp.weixin.qq.com → 设置 → 服务内容声明 → 用户隐私保护指引 → 更新，勾上「选中的文件」并说明用途（导入打卡数据），审核通过后再试。\n\n现在可以先走「分块粘贴」或「从剪贴板导入」。',
+            showCancel: false,
+            confirmText: '知道了'
+          });
+          return;
+        }
         wx.showModal({
           title: '选择文件失败',
-          content: (err && err.errMsg) || '可以先在「文件传输助手」给自己发一份 .json 文件，再回来选它。',
+          content: em || '可以先在「文件传输助手」给自己发一份 .json 文件，再回来选它。',
           showCancel: false
         });
       }
