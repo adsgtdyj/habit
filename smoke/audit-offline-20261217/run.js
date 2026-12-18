@@ -151,7 +151,9 @@ console.log('\n=== C. 导入数据（12-17 文件）===');
   check('C2 习惯数=5', store.getHabits().length === 5, 'got ' + store.getHabits().length);
   check('C3 每个 checkin 的 habitId 都在 habits 中', parsed.checkins.every(c => store.getHabits().some(h => h.id === c.habitId)));
   check('C4 同 habitId+date 无重复', new Set(parsed.checkins.map(c => c.habitId + '|' + c.date)).size === parsed.checkins.length);
-  check('C5 今日已打卡 3 个（h_strength/h_weight/h_stretch）', parsed.checkins.filter(c => c.date === d(0)).length === 3, 'got ' + parsed.checkins.filter(c => c.date === d(0)).length);
+  // 数据文件固定到 2026-12-17：用「文件里最大日期」而不是 today，避免跨天失效
+  const fileMax = parsed.checkins.map(c => c.date).sort().slice(-1)[0];
+  check('C5 12-17 当天打卡 3 个（h_strength/h_weight/h_stretch）', parsed.checkins.filter(c => c.date === fileMax).length === 3, 'max=' + fileMax + ' got ' + parsed.checkins.filter(c => c.date === fileMax).length);
   check('C6 导入后 fitnessProfile 非空', (store.getSettings().fitnessProfile || '').length > 100);
   // 连续天数抽样
   const streakStrength = store.calcStreak('h_strength');
