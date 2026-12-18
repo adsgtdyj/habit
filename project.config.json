@@ -53,6 +53,18 @@
       {
         "type": "file",
         "value": "habit-import-fitness.json"
+      },
+      {
+        "type": "file",
+        "value": "habit-import-fitness.bak-20260909.json"
+      },
+      {
+        "type": "file",
+        "value": "habit-import-模板.json"
+      },
+      {
+        "type": "folder",
+        "value": "import-chunks-backup-20260909"
       }
     ],
     "include": []
