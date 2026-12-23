@@ -239,6 +239,9 @@ Page({
     this.setData({ makeupVisible: false });
   },
 
+  // 阻止点击弹窗内容冒泡到遮罩关闭弹窗（与 index/stats 的约定一致）
+  _noopTap() {},
+
   onDeleteCheckin(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;

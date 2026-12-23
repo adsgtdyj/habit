@@ -99,7 +99,7 @@
 
   <!-- 补签弹窗 -->
   <view class="modal-overlay" wx:if="{{makeupVisible}}" bindtap="onMakeupCancel">
-    <view class="makeup-sheet" catchtap="">
+    <view class="makeup-sheet" catchtap="_noopTap">
       <view class="sheet-handle"></view>
       <view class="sheet-title">补签打卡</view>
       <view class="sheet-desc">为「{{habit.name}}」补一条 {{makeupDate}} 的打卡记录。</view>
