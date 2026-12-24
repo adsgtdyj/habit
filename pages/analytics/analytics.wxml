@@ -88,7 +88,7 @@
 
       <!-- 这周记录 -->
       <view class="insight-card" wx:if="{{insights.length > 0}}">
-        <view class="insight-title"><view class="ci lightbulb"></view>这周记录</view>
+        <view class="insight-title"><view class="ci lightbulb"></view>每周复盘</view>
         <view class="insight-item" wx:for="{{insights}}" wx:key="idx" wx:for-index="idx">
           <view class="insight-icon">{{idx + 1}}</view>
           <view class="insight-text"><text class="hl" wx:if="{{item.hl}}">{{item.hl}}</text>{{item.text}}</view>
