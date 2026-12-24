@@ -247,7 +247,7 @@ page{height:100%;}
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 12rpx 32rpx rgba(251,191,36,0.3);
 }
-.duo-face{font-size:96rpx;line-height:1;animation:float 2.5s ease-in-out infinite;}
+.duo-face{width:96rpx;height:96rpx;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.6 4.4 8.4 6.2M17.4 4.4 15.6 6.2'/%3E%3Cpath d='M12 6.2c-3.3 0-5.8 2.8-5.8 6.1 0 3.4 2.4 5.8 5.8 5.8s5.8-2.4 5.8-5.8c0-3.3-2.5-6.1-5.8-6.1z'/%3E%3Ccircle cx='9.5' cy='11.2' r='1.8'/%3E%3Ccircle cx='14.5' cy='11.2' r='1.8'/%3E%3Cpath d='M11.2 14.3 12 15.3l.8-1'/%3E%3Cpath d='M9 19.5v1.3M15 19.5v1.3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:contain;animation:float 2.5s ease-in-out infinite;}
 .duo-msg{font-size:36rpx;font-weight:800;color:#1e293b;margin-bottom:12rpx;}
 .duo-sub{font-size:26rpx;color:#64748b;margin-bottom:40rpx;line-height:1.5;}
 .duo-btn-primary{

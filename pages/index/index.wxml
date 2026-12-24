@@ -159,7 +159,7 @@
   <view class="duo-overlay" wx:if="{{duoVisible}}" bindtap="onDuoSkipToday">
     <view class="duo-modal" catchtap="_noopTap">
       <view class="duo-avatar">
-        <text class="duo-face">🦉</text>
+        <view class="duo-face"></view>
       </view>
       <view class="duo-msg">{{duoMsg}}</view>
       <view class="duo-sub">{{duoSub}}</view>
