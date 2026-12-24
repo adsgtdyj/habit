@@ -95,8 +95,8 @@
 
       <view class="epm-footer">
         <view class="btn-row">
-          <view class="btn-cancel" bindtap="closeEditProfile">取消</view>
-          <view class="btn-save" bindtap="saveProfile">保存</view>
+          <view class="btn-cancel" bindtap="closeEditProfile">放弃修改</view>
+          <view class="btn-save" bindtap="saveProfile">保存资料</view>
         </view>
       </view>
     </view>

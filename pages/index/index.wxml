@@ -50,7 +50,7 @@
         <!-- AI建议卡片 -->
         <view class="ai-advice-card">
           <view class="advice-icon"></view>
-          <text class="advice-text">{{greeting}}，今天的你还是一条好汉吗？</text>
+          <text class="advice-text">{{greeting}}，今天打算先干哪件？</text>
         </view>
 
         <!-- 提醒卡片 -->

@@ -29,7 +29,7 @@
         <view class="kpi-card">
           <view class="kpi-num dark">{{activeHabits}}</view>
           <view class="kpi-label">进行中习惯</view>
-          <view class="kpi-trend">{{activeHabits > 0 ? '全部活跃' : '暂无习惯'}}</view>
+          <view class="kpi-trend">{{activeHabits > 0 ? '全部活跃' : '去首页建一个'}}</view>
         </view>
       </view>
 
@@ -86,9 +86,9 @@
         </view>
       </view>
 
-      <!-- 智能洞察 -->
+      <!-- 这周记录 -->
       <view class="insight-card" wx:if="{{insights.length > 0}}">
-        <view class="insight-title"><view class="ci lightbulb"></view>智能洞察</view>
+        <view class="insight-title"><view class="ci lightbulb"></view>这周记录</view>
         <view class="insight-item" wx:for="{{insights}}" wx:key="idx" wx:for-index="idx">
           <view class="insight-icon">{{idx + 1}}</view>
           <view class="insight-text"><text class="hl" wx:if="{{item.hl}}">{{item.hl}}</text>{{item.text}}</view>
@@ -97,9 +97,9 @@
 
       <!-- 记录与计划引导 -->
       <view class="analysis-guide">
-        <view class="analysis-guide-title"><view class="ci info"></view>记录和计划放轻一点</view>
-        <view class="analysis-guide-text" wx:if="{{aiEnabled}}">历史打卡记录建议去日历里按日期查看；训练安排、阅读计划这类问题，直接问教练会更灵活。</view>
-        <view class="analysis-guide-text" wx:else>历史打卡记录建议去日历里按日期查看。</view>
+        <view class="analysis-guide-title"><view class="ci info"></view>翻记录</view>
+        <view class="analysis-guide-text" wx:if="{{aiEnabled}}">按天翻记录去日历；训练、阅读怎么安排，问教练更灵活。</view>
+        <view class="analysis-guide-text" wx:else>按天翻记录去日历。</view>
         <view class="analysis-guide-actions">
           <view class="analysis-guide-btn" bindtap="onGoCalendar">看日历记录</view>
           <view class="analysis-guide-btn primary" wx:if="{{aiEnabled}}" bindtap="onAskCoachPlan">问教练计划</view>

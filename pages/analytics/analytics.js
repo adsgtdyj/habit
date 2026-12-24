@@ -141,7 +141,7 @@ Page({
     if (best && best.rate >= 60) {
       const streak = store.calcStreak(habits.find(h => h.name === best.name).id);
       const streakStr = streak > 0 ? `连续 ${streak} 天没断过，` : '';
-      list.push({ hl: best.name, text: `是你近 30 天最稳的习惯，${streakStr}完成率 ${best.pct}，保持这个节奏。` });
+      list.push({ hl: best.name, text: `是你近 30 天最稳的习惯，${streakStr}完成率 ${best.pct}，这节奏别丢。` });
     }
     if (worst && sortedRates.length > 1 && worst.rate < 40 && worst.name !== (best && best.name)) {
       list.push({ hl: worst.name, text: `完成率只有 ${worst.pct}，可以把目标拆得再小一点，先把节奏稳住。` });
@@ -163,13 +163,13 @@ Page({
     // 3) 本周整体表现
     if (list.length < 3) {
       if (weekRate >= 80) {
-        list.push({ hl: '', text: `本周完成率 ${weekRate}%，状态在线，继续保持这周的节奏。` });
+        list.push({ hl: '', text: `这周完成率 ${weekRate}%，这周节奏还在。` });
       } else if (weekRate >= 50) {
         list.push({ hl: '', text: `本周完成率 ${weekRate}%，中规中矩，挑一个最想拿下的习惯今天先打上。` });
       } else if (weekRate > 0) {
         list.push({ hl: '', text: `本周完成率只有 ${weekRate}%，别追求全打，把 1-2 个核心习惯做完就是胜利。` });
       } else {
-        list.push({ hl: '', text: '本周还没有打卡记录，先随便挑一个习惯，现在打一次，链条就起来了。' });
+        list.push({ hl: '', text: '这周还没打卡记录，挑一个习惯，先打一次。' });
       }
     }
 

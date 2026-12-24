@@ -60,7 +60,7 @@
             <view class="dd-time">{{item.time}}</view>
           </view>
         </view>
-        <view class="day-detail-empty" wx:else>该日暂无打卡记录</view>
+        <view class="day-detail-empty" wx:else>该日暂无打卡记录，回到首页打今天的卡</view>
       </view>
     </view>
   </view>
