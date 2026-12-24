@@ -56,7 +56,6 @@ Page({
     const settings = store.getSettings();
     const habits = store.getHabits().map(h => ({
       ...h,
-      iconEmoji: store.habitEmoji(h.icon),
       iconClass: store.habitIconClass(h.icon),
       streak: store.calcStreak(h.id),
       freqText: this._fmtFreq(h)

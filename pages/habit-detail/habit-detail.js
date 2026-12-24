@@ -5,7 +5,6 @@ Page({
     statusH: '44px',
     habitId: '',
     habit: null,
-    habitIcon: '🎯',
     habitIconClass: 'habit-ico-target',
     streak: 0,
     total: 0,
@@ -73,7 +72,6 @@ Page({
 
     this.setData({
       habit: habit,
-      habitIcon: store.habitEmoji(habit.icon),
       habitIconClass: store.habitIconClass(habit.icon),
       streak: streak,
       total: total,

@@ -118,7 +118,6 @@ Page({
         return {
           ...c,
           habitName: h ? h.name : '已删除',
-          habitIcon: h ? store.habitEmoji(h.icon) : '🎯',
           habitIconClass: h ? store.habitIconClass(h.icon) : 'habit-ico-target',
           habitColor: h ? h.color : '#94a3b8',
           time: time,
