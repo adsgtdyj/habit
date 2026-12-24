@@ -37,6 +37,8 @@ Page({
     totalStreak: 0,
     uncheckedCount: 0,
     reminderText: '',
+    reminderList: [],
+    dragId: '',
     habits: [],
     showEmpty: false,
     // 打卡弹窗
@@ -132,6 +134,17 @@ Page({
     // 未打卡数只数「今天应打卡」的习惯（频率为工作日/自定义的习惯今天不该打卡就不算欠账）
     const unchecked = enriched.filter(h => h.dueToday && !h.checkedToday).length;
     const reminderHabits = habits.filter(h => h.reminder);
+    // 结构化提醒：按时间排序，每行「icon + 时间 + 习惯名」，替代原来一长串的拼接
+    const reminderList = reminderHabits
+      .slice()
+      .sort((a, b) => String(a.reminder).localeCompare(String(b.reminder)))
+      .map(h => ({
+        id: h.id,
+        name: h.name,
+        reminder: h.reminder,
+        iconClass: store.habitIconClass(h.icon),
+        color: h.color || '#6366f1'
+      }));
     const reminderText = reminderHabits.length > 0
       ? reminderHabits.map(h => h.reminder + ' ' + h.name).join(' · ')
       : '暂无提醒';
@@ -145,6 +158,7 @@ Page({
       totalStreak: maxStreak,
       uncheckedCount: unchecked,
       reminderText: reminderText,
+      reminderList: reminderList,
       showEmpty: habits.length === 0
     });
     this._maybeShowReminderPrompt();
@@ -193,6 +207,59 @@ Page({
   onQuickCheckin(e) {
     const habitId = e.currentTarget.dataset.id;
     this._openCheckinSheet(habitId);
+  },
+
+  // ========== 长按拖拽排序 ==========
+  // 交互：长按卡片进入拖拽态（触发震动）；手指上下移动时按所经过卡片高度交换顺序；
+  // 松手调 store.reorderHabits 持久化（全站共用同一份 habits 数组，其他列表顺序自动跟着变）。
+  onHabitLongPress(e) {
+    const id = e.currentTarget.dataset.id;
+    const idx = Number(e.currentTarget.dataset.index);
+    if (!id || isNaN(idx)) return;
+    if (this.data.habits.length <= 1) return;
+    // longpress 事件不一定带 touches → 用 touchstart 时记下的起点兜底
+    const startY = this._touchStartY != null ? this._touchStartY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+    this._drag = { index: idx, id: id, startY: startY, lastY: startY };
+    this.setData({ dragId: id });
+    if (wx.vibrateShort) wx.vibrateShort({ type: 'light' });
+  },
+
+  onHabitTouchStart(e) {
+    // 记录触摸起点（长按触发时可能拿不到 touches，用这个兜底）
+    if (e.touches && e.touches[0]) {
+      this._touchStartY = e.touches[0].clientY;
+    }
+  },
+
+  onHabitTouchMove(e) {
+    if (!this.data.dragId || !e.touches || !e.touches[0]) return;
+    const y = e.touches[0].clientY;
+    const prevY = this._drag.lastY != null ? this._drag.lastY : this._drag.startY;
+    const CARD_H = 150; // 卡片高度（rpx→px 约 150px，容错足够）
+    const dy = y - prevY;
+    if (Math.abs(dy) < CARD_H * 0.5) return;
+    const dir = dy > 0 ? 1 : -1; // 向下拖 → 往后挪
+    const from = this._drag.index;
+    const to = from + dir;
+    if (to < 0 || to >= this.data.habits.length) return;
+    const list = this.data.habits.slice();
+    const [moved] = list.splice(from, 1);
+    list.splice(to, 0, moved);
+    this._drag.index = to;
+    this._drag.lastY = y;
+    this.setData({ habits: list });
+  },
+
+  onHabitTouchEnd() {
+    this._touchStartY = null;
+    if (!this.data.dragId) return;
+    const ids = this.data.habits.map(h => h.id);
+    this.setData({ dragId: '' });
+    this._drag = null;
+    // 持久化新顺序；失败提示但仍保留本地顺序（下次刷新会回原样）
+    store.reorderHabits(ids).catch(() => {
+      wx.showToast({ title: '排序未保存到云端', icon: 'none' });
+    });
   },
 
   _openCheckinSheet(habitId) {

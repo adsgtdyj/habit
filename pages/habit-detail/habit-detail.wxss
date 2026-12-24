@@ -41,7 +41,6 @@
 .cal-day.not-due{background:#f1f5f9;color:#cbd5e1}
 .cal-day.not-due.level1,.cal-day.not-due.level2,.cal-day.not-due.level3{background:#f1f5f9;color:#cbd5e1}
 .cal-day.today{font-weight:800;box-shadow:inset 0 0 0 4rpx rgba(99,102,241,0.45)}
-.cal-day.has-note::after{content:'';position:absolute;bottom:8rpx;width:10rpx;height:10rpx;border-radius:5rpx;background:#ec4899}
 .cal-day.selected{box-shadow:inset 0 0 0 4rpx #6366f1,0 8rpx 24rpx rgba(99,102,241,0.25)}
 
 .detail-cal-note{margin-top:24rpx;padding:24rpx 28rpx;background:linear-gradient(135deg,rgba(99,102,241,0.06),rgba(236,72,153,0.06));border-radius:24rpx;border:2rpx solid rgba(99,102,241,0.12);animation:fadeIn 0.25s ease}

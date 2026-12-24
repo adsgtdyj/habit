@@ -65,15 +65,19 @@ Page({
     const monthPrefix = calYear + '-' + String(calMonth).padStart(2, '0');
     const monthCheckins = habitCheckins.filter(c => c.date.startsWith(monthPrefix)).length;
     const daysInMonth = new Date(calYear, calMonth, 0).getDate();
-    // 本月完成率：分母 = 本月「应打卡天数」（按频率），不是天数
+    // 本月完成率：分母 = 本月应打卡天数 + 非应打卡但已打卡的天数
     const monthStart = monthPrefix + '-01';
     const monthEnd = monthPrefix + '-' + String(daysInMonth).padStart(2, '0');
-    const monthDue = store.dueCountInRange(habit, monthStart, monthEnd);
+    const monthDueRaw = store.dueCountInRange(habit, monthStart, monthEnd);
+    const monthOff = new Set(habitCheckins.filter(c => c.date.startsWith(monthPrefix) && !store.isDueDay(habit, c.date)).map(c => c.date)).size;
+    const monthDue = monthDueRaw + monthOff;
     const monthRate = monthDue > 0 ? Math.min(100, Math.round(monthCheckins / monthDue * 100)) : 0;
 
-    // 总完成率：分母 = 创建至今「应打卡天数」（按频率）
+    // 总完成率：分母 = 创建至今应打卡天数 + 非应打卡但已打卡的天数
     const createdAt = habit.createdAt || today;
-    const totalDue = store.dueCountInRange(habit, createdAt.slice(0, 10), today);
+    const totalDueRaw = store.dueCountInRange(habit, createdAt.slice(0, 10), today);
+    const totalOff = new Set(habitCheckins.filter(c => c.date >= createdAt.slice(0, 10) && !store.isDueDay(habit, c.date)).map(c => c.date)).size;
+    const totalDue = totalDueRaw + totalOff;
     const totalRate = totalDue > 0 ? Math.min(100, Math.round(total / totalDue * 100)) : 0;
 
     this.setData({
@@ -127,7 +131,7 @@ Page({
         level: level,
         isToday: dateStr === today,
         hasNote: habitCheckins.some(c => c.date === dateStr && c.note),
-        isNotDue: habit ? !store.isDueDay(habit, dateStr) : false
+        isNotDue: habit ? (!store.isDueDay(habit, dateStr) && count === 0) : false
       });
     }
 

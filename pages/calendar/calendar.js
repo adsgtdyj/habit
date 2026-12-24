@@ -79,8 +79,9 @@ Page({
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = prefix + String(d).padStart(2, '0');
       const count = dayCounts[dateStr] || 0;
-      // 该日有多少个习惯「应打卡」（按频率）；为 0 → 全部习惯这天都不应打卡 → 格子置灰
-      const dueCount = habits.reduce((s, h) => s + (store.isDueDay(h, dateStr) ? 1 : 0), 0);
+      // 该日有多少个习惯「应打卡」（按频率）；加上当天主动打卡的（不应打卡日但打了卡 → 也算可打卡）
+      const dueRaw = habits.reduce((s, h) => s + (store.isDueDay(h, dateStr) ? 1 : 0), 0);
+      const dueCount = dueRaw > 0 ? dueRaw : (count > 0 ? count : 0);
       const isNotDue = dueCount === 0 && habitCount > 0;
       const rate = dueCount > 0 ? count / dueCount : 0;
       let level = 0;
@@ -133,9 +134,9 @@ Page({
     const d = new Date(dateStr);
     const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
     const label = (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + weekNames[d.getDay()] + ' 打卡记录';
-    // 该日是否「不应打卡」：所有习惯按频率都不是应打卡日 → 详情里给一句说明
+    // 该日是否「不应打卡」：所有习惯按频率都不是应打卡日 **且当天没主动打卡** → 才置灰
     const habits = store.getHabits();
-    const notDue = habits.length > 0 && habits.every(h => !store.isDueDay(h, dateStr));
+    const notDue = habits.length > 0 && habits.every(h => !store.isDueDay(h, dateStr)) && detail.length === 0;
     this.setData({
       detailVisible: true,
       selectedDate: dateStr,

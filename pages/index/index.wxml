@@ -52,19 +52,31 @@
           <view class="remind-icon"></view>
           <view class="remind-info">
             <view class="remind-title">今日提醒</view>
-            <view class="remind-time">{{reminderText}}</view>
+            <view class="remind-list" wx:if="{{reminderList.length > 0}}">
+              <view class="remind-row" wx:for="{{reminderList}}" wx:key="id">
+                <text class="remind-row-time">{{item.reminder}}</text>
+                <text class="remind-row-name">{{item.name}}</text>
+              </view>
+            </view>
+            <view class="remind-time" wx:else>暂无提醒</view>
             <view class="remind-sub">还有 {{uncheckedCount}} 个习惯未打卡</view>
           </view>
         </view>
 
         <!-- 习惯列表 -->
         <view class="habit-list">
-          <view class="habit-card"
+          <view class="habit-card {{dragId === item.id ? 'dragging' : ''}}"
             wx:for="{{habits}}"
             wx:key="id"
+            data-id="{{item.id}}"
+            data-index="{{index}}"
             style="animation-delay:{{0.1 * (index + 1)}}s"
             bindtap="onHabitTap"
-            data-id="{{item.id}}">
+            bindlongpress="onHabitLongPress"
+            bindtouchstart="onHabitTouchStart"
+            bindtouchmove="onHabitTouchMove"
+            bindtouchend="onHabitTouchEnd"
+            bindtouchcancel="onHabitTouchEnd">
             <view class="card-top">
               <view class="habit-name">
                 <view class="habit-icon-wrap" style="background:linear-gradient(135deg,{{item.color}}22,{{item.color}}38);box-shadow:inset 0 2rpx 0 rgba(255,255,255,0.7),0 6rpx 16rpx {{item.color}}2e">

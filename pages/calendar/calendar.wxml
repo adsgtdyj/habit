@@ -37,7 +37,7 @@
         <view class="legend-block l3"></view>
         <text>多</text>
       </view>
-      <view class="cal-legend-note">浅灰格 = 当天所有习惯都不应打卡</view>
+      <view class="cal-legend-note">浅灰格 = 当天不应打卡且未打卡（主动打卡也算可打卡日）</view>
 
       <!-- 详情面板 -->
       <view class="day-detail-panel" wx:if="{{detailVisible}}">

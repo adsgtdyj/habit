@@ -58,11 +58,16 @@ Page({
     const cutoff = thirtyDaysAgo.getFullYear() + '-' +
       String(thirtyDaysAgo.getMonth() + 1).padStart(2, '0') + '-' +
       String(thirtyDaysAgo.getDate()).padStart(2, '0');
-    // 近 30 天窗口（含今天）：分子 = 窗口内该习惯打卡数；分母 = 窗口内「应打卡天数」（按频率）
+    // 近 30 天窗口（含今天）：分子 = 窗口内该习惯打卡数（含非应打卡日主动打的）
+    // 分母 = 窗口内应打卡天数 + 非应打卡日但已打卡的天数（应打卡日+主动打卡日，口径统一）
     // 频率：daily 每天 / weekdays 周一至周五 / custom 自定义星期；创建之前的日子不算
     const habitRates = habits.map(h => {
       const hc = checkins.filter(c => c.habitId === h.id && c.date >= cutoff);
-      const possible = Math.max(0, store.dueCountInRange(h, cutoff, today));
+      const dueDays = Math.max(0, store.dueCountInRange(h, cutoff, today));
+      // 统计窗口内「不应打卡但打了卡」的不同日期数（只算窗口内 + 仅该习惯）
+      const offDates = new Set();
+      hc.forEach(c => { if (c.date >= cutoff && !store.isDueDay(h, c.date)) offDates.add(c.date); });
+      const possible = dueDays + offDates.size;
       const rate = possible > 0 ? Math.min(100, Math.round(hc.length / possible * 100)) : 0;
       return {
         id: h.id,
@@ -74,9 +79,16 @@ Page({
       };
     });
 
-    // 全局近30天完成率：分母 = 各习惯30天应打卡天数之和，分子 = 30天打卡数之和
+    // 全局近30天完成率：分母 = Σ(应打卡天数 + 非应打卡但已打卡天数)
     const winTotal = checkins.filter(c => c.date >= cutoff).length;
-    const winPossible = habits.reduce((s, h) => s + Math.max(0, store.dueCountInRange(h, cutoff, today)), 0);
+    let winPossible = 0;
+    habits.forEach(h => {
+      const hc = checkins.filter(c => c.habitId === h.id && c.date >= cutoff);
+      const dueDays = Math.max(0, store.dueCountInRange(h, cutoff, today));
+      const offDates = new Set();
+      hc.forEach(c => { if (c.date >= cutoff && !store.isDueDay(h, c.date)) offDates.add(c.date); });
+      winPossible += dueDays + offDates.size;
+    });
     const thirtyRate = winPossible > 0 ? Math.min(100, Math.round(winTotal / winPossible * 100)) : 0;
 
     const insights = this._buildInsights(habits, checkins, habitRates, weekDays, weekRate, longestStreak, cutoff);

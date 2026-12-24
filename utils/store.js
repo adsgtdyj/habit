@@ -296,6 +296,21 @@ function updateHabit(habitId, updates) {
   return saveToServer();
 }
 
+// 拖拽排序：按传入的 id 顺序重排 data.habits（其他列表读同一份数组，顺序随之生效）
+function reorderHabits(orderedIds) {
+  if (!data) return Promise.reject(new Error('Data not loaded'));
+  const ids = Array.isArray(orderedIds) ? orderedIds : [];
+  if (ids.length === 0) return Promise.resolve();
+  const byId = {};
+  data.habits.forEach(h => { byId[h.id] = h; });
+  const next = [];
+  ids.forEach(id => { if (byId[id]) { next.push(byId[id]); delete byId[id]; } });
+  // 保底：未出现在 ids 里的习惯（理论上不会有）追加到末尾，不丢数据
+  data.habits.forEach(h => { if (byId[h.id]) next.push(h); });
+  data.habits = next;
+  return saveToServer();
+}
+
 function deleteHabit(habitId) {
   if (!data) return Promise.reject(new Error('Data not loaded'));
   data.habits = data.habits.filter(h => h.id !== habitId);
@@ -704,7 +719,7 @@ module.exports = {
   onRefreshed,
   isLoaded,
   getData, getHabits, getCheckins, getSettings, getChatHistory,
-  addHabit, updateHabit, deleteHabit,
+  addHabit, updateHabit, deleteHabit, reorderHabits,
   isCheckedInToday, toggleCheckin, addCheckin, deleteCheckin,
   isDueDay, dueCountInRange,
   calcStreak, getLongestStreak, getMaxStreak,
