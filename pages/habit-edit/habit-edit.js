@@ -2,11 +2,11 @@ const store = require('../../utils/store.js');
 const subscribe = require('../../utils/subscribe.js');
 
 const ICONS = [
-  {key:'fitness',emoji:'🏋️'},{key:'book',emoji:'📖'},{key:'water',emoji:'💧'},
-  {key:'stretch',emoji:'🧘'},{key:'moon',emoji:'🌙'},{key:'music',emoji:'🎵'},
-  {key:'pen',emoji:'✍️'},{key:'apple',emoji:'🍎'},{key:'run',emoji:'🏃'},
-  {key:'palette',emoji:'🎨'},{key:'note',emoji:'📝'},{key:'pill',emoji:'💊'},
-  {key:'leaf',emoji:'🌿'},{key:'sun',emoji:'☀️'},{key:'target',emoji:'🎯'},{key:'heart',emoji:'❤️'}
+  {key:'fitness',cls:'habit-ico-fitness'},{key:'book',cls:'habit-ico-book'},{key:'water',cls:'habit-ico-water'},
+  {key:'stretch',cls:'habit-ico-stretch'},{key:'moon',cls:'habit-ico-moon'},{key:'music',cls:'habit-ico-music'},
+  {key:'pen',cls:'habit-ico-pen'},{key:'apple',cls:'habit-ico-apple'},{key:'run',cls:'habit-ico-run'},
+  {key:'palette',cls:'habit-ico-palette'},{key:'note',cls:'habit-ico-note'},{key:'pill',cls:'habit-ico-pill'},
+  {key:'leaf',cls:'habit-ico-leaf'},{key:'sun',cls:'habit-ico-sun'},{key:'target',cls:'habit-ico-target'},{key:'heart',cls:'habit-ico-heart'}
 ];
 
 const COLORS = ['#6366f1','#8b5cf6','#ec4899','#f97316','#f59e0b','#10b981','#14b8a6','#0d9488','#3b82f6','#ef4444','#84cc16','#eab308'];
@@ -19,7 +19,7 @@ Page({
     habitId: '',
     name: '',
     icon: 'target',
-    iconEmoji: '🎯',
+    iconCls: 'habit-ico-target',
     color: '#6366f1',
     frequency: 'daily',
     weekdays: [],
@@ -41,7 +41,7 @@ Page({
           habitId: habit.id,
           name: habit.name,
           icon: habit.icon,
-          iconEmoji: iconEntry.emoji,
+          iconCls: iconEntry ? iconEntry.cls : 'habit-ico-target',
           color: habit.color || '#6366f1',
           frequency: habit.frequency || 'daily',
           weekdays: habit.weekdays || [],
@@ -57,7 +57,7 @@ Page({
   onIconTap(e) {
     const key = e.currentTarget.dataset.key;
     const entry = ICONS.find(ic => ic.key === key);
-    if (entry) this.setData({ icon: key, iconEmoji: entry.emoji });
+    if (entry) this.setData({ icon: key, iconCls: entry.cls });
   },
 
   onColorTap(e) {

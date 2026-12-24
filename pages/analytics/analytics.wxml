@@ -53,7 +53,7 @@
           <view class="chart-title"><view class="ci target"></view>习惯完成率对比</view>
           <view class="compare-row" wx:for="{{habitRates}}" wx:key="id" data-id="{{item.id}}" bindtap="onHabitDetail">
             <view class="compare-left">
-              <view class="compare-icon" style="background:linear-gradient(135deg,{{item.color}}22,{{item.color}}38);box-shadow:inset 0 2rpx 0 rgba(255,255,255,0.7)">{{item.icon}}</view>
+              <view class="compare-icon" style="background:linear-gradient(135deg,{{item.color}}22,{{item.color}}38);box-shadow:inset 0 2rpx 0 rgba(255,255,255,0.7)"><view class="habit-ico {{item.iconClass}}"></view></view>
               <view class="compare-name">{{item.name}}</view>
             </view>
             <view class="compare-bar-wrap"><view class="compare-bar-fill" style="width:{{item.rate || 4}}%"></view></view>
@@ -68,7 +68,7 @@
           <view class="chart-title"><view class="ci target"></view>完成项分布</view>
           <view class="item-stat-block" wx:for="{{itemStats}}" wx:key="habitId">
             <view class="item-stat-head">
-              <view class="item-stat-icon" style="background:linear-gradient(135deg,{{item.habitColor}}22,{{item.habitColor}}38)">{{item.habitIcon}}</view>
+              <view class="item-stat-icon" style="background:linear-gradient(135deg,{{item.habitColor}}22,{{item.habitColor}}38)"><view class="habit-ico {{item.habitIconClass}}"></view></view>
               <text class="item-stat-name">{{item.habitName}}</text>
               <text class="item-stat-total">{{item.total}} 次</text>
             </view>

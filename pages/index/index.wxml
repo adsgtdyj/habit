@@ -74,7 +74,7 @@
             <view class="card-top">
               <view class="habit-name">
                 <view class="habit-icon-wrap" style="background:linear-gradient(135deg,{{item.color}}22,{{item.color}}38);box-shadow:inset 0 2rpx 0 rgba(255,255,255,0.7),0 6rpx 16rpx {{item.color}}2e">
-                  <text class="habit-emoji">{{item.iconEmoji}}</text>
+                  <view class="habit-ico {{item.iconClass}}"></view>
                 </view>
                 <text class="name">{{item.name}}</text>
               </view>
@@ -106,7 +106,7 @@
       <view class="sheet-handle"></view>
       <view class="sheet-head">
         <view class="sheet-icon" style="background:linear-gradient(135deg,{{checkinHabit.color}}22,{{checkinHabit.color}}38)">
-          <text>{{checkinHabit.iconEmoji}}</text>
+          <view class="habit-ico {{checkinHabit.iconClass}}"></view>
         </view>
         <view class="sheet-title">{{checkinHabit.name}}</view>
         <view class="sheet-sub">{{checkinIsDone ? '今日已打卡 · 可更新备注' : '记录一下你的心得吧'}}</view>
@@ -188,7 +188,7 @@
       </view>
       <view class="reminder-list">
         <view class="reminder-row" wx:for="{{reminderHabits}}" wx:key="id" data-id="{{item.id}}" bindtap="onReminderRowTap">
-          <view class="reminder-icon" style="background:{{item.color}}22">{{item.iconEmoji}}</view>
+          <view class="reminder-icon" style="background:{{item.color}}22"><view class="habit-ico {{item.iconClass}}"></view></view>
           <view class="reminder-info">
             <text class="reminder-name">{{item.name}}</text>
             <text class="reminder-time">提醒 {{item.reminder}}</text>

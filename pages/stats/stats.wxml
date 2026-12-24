@@ -21,7 +21,7 @@
         <view class="section-head"><view class="si list"></view>我的习惯</view>
         <view class="habit-row" wx:for="{{habits}}" wx:key="id">
           <view class="habit-info">
-            <view class="habit-icon-wrap" style="background:linear-gradient(135deg,{{item.color}}22,{{item.color}}38);box-shadow:inset 0 2rpx 0 rgba(255,255,255,0.7),0 6rpx 16rpx {{item.color}}2e">{{item.iconEmoji}}</view>
+            <view class="habit-icon-wrap" style="background:linear-gradient(135deg,{{item.color}}22,{{item.color}}38);box-shadow:inset 0 2rpx 0 rgba(255,255,255,0.7),0 6rpx 16rpx {{item.color}}2e"><view class="habit-ico {{item.iconClass}}"></view></view>
             <view>
               <view class="habit-name">{{item.name}}</view>
               <view class="habit-meta">{{item.freqText}}{{item.reminder ? ' · ' + item.reminder + ' 提醒' : ''}}</view>

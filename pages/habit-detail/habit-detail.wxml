@@ -3,7 +3,7 @@
   <view class="nav-bar">
     <view class="nav-back" bindtap="onBack">‹</view>
     <view class="nav-title">
-      <view class="nav-icon" style="background:linear-gradient(135deg,{{habit.color}}22,{{habit.color}}38)">{{habitIcon}}</view>
+      <view class="nav-icon" style="background:linear-gradient(135deg,{{habit.color}}22,{{habit.color}}38)"><view class="habit-ico {{habitIconClass}}"></view></view>
       <text class="nav-name">{{habit.name}}</text>
     </view>
     <view class="nav-action" bindtap="onEditHabit">✎</view>

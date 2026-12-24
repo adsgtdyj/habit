@@ -632,11 +632,20 @@ function __stressTest(opts) {
   );
 }
 
+// 习惯图标：16 个单色线性 SVG，走 class（wxss 里 background-image inline svg 定色），
+// 不再用 emoji 渲染。icon 字段存的仍是这 16 个 key（数据不动）。
+const HABIT_ICON_KEYS = ['fitness','book','water','stretch','moon','music','pen','apple','run','palette','note','pill','leaf','sun','target','heart'];
+function habitIconClass(value) {
+  return HABIT_ICON_KEYS.indexOf(value) !== -1 ? 'habit-ico-' + value : 'habit-ico-target';
+}
+// 兼容保留：老数据/未知 key 时退化为文字（A3：没有图标资源就退化为文字）
 const HABIT_EMOJIS = {fitness:'🏋️',book:'📖',water:'💧',stretch:'🧘',music:'🎵',pen:'✍️',moon:'🌙',apple:'🍎',run:'🏃',palette:'🎨',note:'📝',pill:'💊',leaf:'🌿',sun:'☀️',target:'🎯',heart:'❤️'};
 function habitEmoji(value) { return HABIT_EMOJIS[value] || value || '🎯'; }
 
 module.exports = {
   habitEmoji,
+  habitIconClass,
+  HABIT_ICON_KEYS,
   getDefaultData,
   loadFromCache,
   loadFromServer,

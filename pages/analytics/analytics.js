@@ -68,6 +68,7 @@ Page({
         id: h.id,
         name: h.name,
         icon: store.habitEmoji(h.icon),
+        iconClass: store.habitIconClass(h.icon),
         color: h.color,
         rate: rate,
         pct: rate + '%'
@@ -119,6 +120,7 @@ Page({
         habitId: h.id,
         habitName: h.name,
         habitIcon: store.habitEmoji(h.icon),
+        habitIconClass: store.habitIconClass(h.icon),
         habitColor: h.color || '#6366f1',
         items: itemsView,
         total: total

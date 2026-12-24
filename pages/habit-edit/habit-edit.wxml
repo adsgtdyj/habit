@@ -10,7 +10,7 @@
     <view class="form-label">图标</view>
     <view class="icon-grid">
       <view class="icon-item {{icon===item.key?'selected':''}}" wx:for="{{icons}}" wx:key="key" data-key="{{item.key}}" bindtap="onIconTap"
-        style="{{icon===item.key ? 'border-color:'+color+';box-shadow:0 8rpx 24rpx '+color+'44' : ''}}">{{item.emoji}}</view>
+        style="{{icon===item.key ? 'border-color:'+color+';box-shadow:0 8rpx 24rpx '+color+'44' : ''}}"><view class="habit-ico {{item.cls}}"></view></view>
     </view>
   </view>
 

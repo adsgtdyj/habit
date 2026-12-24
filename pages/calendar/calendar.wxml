@@ -46,7 +46,7 @@
         </view>
         <view class="day-detail-list" wx:if="{{detailCheckins.length > 0}}">
           <view class="day-detail-item" wx:for="{{detailCheckins}}" wx:key="id">
-            <view class="dd-icon" style="background:linear-gradient(135deg,{{item.habitColor}}22,{{item.habitColor}}38)">{{item.habitIcon}}</view>
+            <view class="dd-icon" style="background:linear-gradient(135deg,{{item.habitColor}}22,{{item.habitColor}}38)"><view class="habit-ico {{item.habitIconClass}}"></view></view>
             <view class="dd-info">
               <view class="dd-name">{{item.habitName}}</view>
               <view class="dd-tags" wx:if="{{item.selectedItems.length > 0}}">

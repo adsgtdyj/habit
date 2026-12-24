@@ -123,6 +123,7 @@ Page({
     const enriched = habits.map(h => ({
       ...h,
       iconEmoji: store.habitEmoji(h.icon),
+      iconClass: store.habitIconClass(h.icon),
       streak: store.calcStreak(h.id),
       checkedToday: store.isCheckedInToday(h.id),
       lastNote: this._getLastNote(h.id)
@@ -395,6 +396,7 @@ Page({
         id: h.id,
         name: h.name,
         iconEmoji: store.habitEmoji(h.icon),
+        iconClass: store.habitIconClass(h.icon),
         color: h.color || '#6366f1',
         reminder: h.reminder
       }));
