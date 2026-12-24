@@ -8,15 +8,15 @@
 .header-sub{font-size:28rpx;color:#64748b;margin-top:12rpx;font-weight:500}
 
 /* KPI */
-.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:28rpx;padding:0 40rpx 32rpx}
-.kpi-card{background:rgba(255,255,255,0.9);border-radius:44rpx;padding:40rpx;text-align:center;box-shadow:0 16rpx 64rpx rgba(99,102,241,0.1);border:2rpx solid rgba(255,255,255,0.8)}
-.kpi-num{font-size:64rpx;font-weight:900;line-height:1.1}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16rpx;padding:0 40rpx 24rpx}
+.kpi-card{background:rgba(255,255,255,0.9);border-radius:32rpx;padding:24rpx 12rpx;text-align:center;box-shadow:0 16rpx 64rpx rgba(99,102,241,0.1);border:2rpx solid rgba(255,255,255,0.8)}
+.kpi-num{font-size:52rpx;font-weight:900;line-height:1.1}
 .kpi-num.dark{color:#1e293b}
 .kpi-num.green{background:linear-gradient(135deg,#6366f1,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .kpi-num.orange{background:linear-gradient(135deg,#f97316,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .kpi-num.purple{background:linear-gradient(135deg,#6366f1,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
-.kpi-label{font-size:24rpx;color:#64748b;margin-top:16rpx;font-weight:600}
-.kpi-trend{font-size:24rpx;margin-top:12rpx;color:#94a3b8;font-weight:600}
+.kpi-label{font-size:22rpx;color:#64748b;margin-top:12rpx;font-weight:600}
+.kpi-trend{font-size:22rpx;margin-top:8rpx;color:#94a3b8;font-weight:600}
 
 /* 图表卡片 */
 .chart-section{padding:0 40rpx;margin-bottom:32rpx}

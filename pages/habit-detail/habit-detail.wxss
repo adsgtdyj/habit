@@ -38,6 +38,8 @@
 .cal-day.level1{background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(139,92,246,0.3));color:#4f46e5}
 .cal-day.level2{background:linear-gradient(135deg,rgba(99,102,241,0.4),rgba(139,92,246,0.5));color:#fff}
 .cal-day.level3{background:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);color:#fff}
+.cal-day.not-due{background:#f1f5f9;color:#cbd5e1}
+.cal-day.not-due.level1,.cal-day.not-due.level2,.cal-day.not-due.level3{background:#f1f5f9;color:#cbd5e1}
 .cal-day.today{font-weight:800;box-shadow:inset 0 0 0 4rpx rgba(99,102,241,0.45)}
 .cal-day.has-note::after{content:'';position:absolute;bottom:8rpx;width:10rpx;height:10rpx;border-radius:5rpx;background:#ec4899}
 .cal-day.selected{box-shadow:inset 0 0 0 4rpx #6366f1,0 8rpx 24rpx rgba(99,102,241,0.25)}

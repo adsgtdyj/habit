@@ -15,7 +15,8 @@ Page({
     detailVisible: false,
     selectedDate: '',
     selectedDateLabel: '',
-    detailCheckins: []
+    detailCheckins: [],
+    selectedNotDue: false
   },
 
   onLoad() {
@@ -78,7 +79,10 @@ Page({
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = prefix + String(d).padStart(2, '0');
       const count = dayCounts[dateStr] || 0;
-      const rate = habitCount > 0 ? count / habitCount : 0;
+      // 该日有多少个习惯「应打卡」（按频率）；为 0 → 全部习惯这天都不应打卡 → 格子置灰
+      const dueCount = habits.reduce((s, h) => s + (store.isDueDay(h, dateStr) ? 1 : 0), 0);
+      const isNotDue = dueCount === 0 && habitCount > 0;
+      const rate = dueCount > 0 ? count / dueCount : 0;
       let level = 0;
       if (rate > 0 && rate <= 0.33) level = 1;
       else if (rate > 0.33 && rate <= 0.66) level = 2;
@@ -86,7 +90,9 @@ Page({
       days.push({
         day: d, dateStr: dateStr, level: level,
         isToday: dateStr === today,
-        hasNote: checkins.some(c => c.date === dateStr && c.note)
+        hasNote: checkins.some(c => c.date === dateStr && c.note),
+        isNotDue: isNotDue,
+        dueCount: dueCount
       });
     }
 
@@ -127,16 +133,20 @@ Page({
     const d = new Date(dateStr);
     const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
     const label = (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + weekNames[d.getDay()] + ' 打卡记录';
+    // 该日是否「不应打卡」：所有习惯按频率都不是应打卡日 → 详情里给一句说明
+    const habits = store.getHabits();
+    const notDue = habits.length > 0 && habits.every(h => !store.isDueDay(h, dateStr));
     this.setData({
       detailVisible: true,
       selectedDate: dateStr,
       selectedDateLabel: label,
-      detailCheckins: detail
+      detailCheckins: detail,
+      selectedNotDue: notDue
     });
   },
 
   onCloseDetail() {
-    this.setData({ detailVisible: false, selectedDate: '', selectedDateLabel: '', detailCheckins: [] });
+    this.setData({ detailVisible: false, selectedDate: '', selectedDateLabel: '', detailCheckins: [], selectedNotDue: false });
   },
 
   onTab(e) {

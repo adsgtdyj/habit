@@ -11,6 +11,7 @@ Page({
     maxStreak: 0,
     monthCheckins: 0,
     daysInMonth: 30,
+    monthDue: 30,
     monthRate: 0,
     totalRate: 0,
     calYear: 2026,
@@ -64,11 +65,16 @@ Page({
     const monthPrefix = calYear + '-' + String(calMonth).padStart(2, '0');
     const monthCheckins = habitCheckins.filter(c => c.date.startsWith(monthPrefix)).length;
     const daysInMonth = new Date(calYear, calMonth, 0).getDate();
-    const monthRate = daysInMonth > 0 ? Math.round(monthCheckins / daysInMonth * 100) : 0;
+    // 本月完成率：分母 = 本月「应打卡天数」（按频率），不是天数
+    const monthStart = monthPrefix + '-01';
+    const monthEnd = monthPrefix + '-' + String(daysInMonth).padStart(2, '0');
+    const monthDue = store.dueCountInRange(habit, monthStart, monthEnd);
+    const monthRate = monthDue > 0 ? Math.min(100, Math.round(monthCheckins / monthDue * 100)) : 0;
 
+    // 总完成率：分母 = 创建至今「应打卡天数」（按频率）
     const createdAt = habit.createdAt || today;
-    const daysSince = Math.max(1, Math.ceil((new Date() - new Date(createdAt)) / 86400000));
-    const totalRate = Math.min(100, Math.round(total / daysSince * 100));
+    const totalDue = store.dueCountInRange(habit, createdAt.slice(0, 10), today);
+    const totalRate = totalDue > 0 ? Math.min(100, Math.round(total / totalDue * 100)) : 0;
 
     this.setData({
       habit: habit,
@@ -78,6 +84,7 @@ Page({
       maxStreak: maxStreak,
       monthCheckins: monthCheckins,
       daysInMonth: daysInMonth,
+      monthDue: monthDue,
       monthRate: monthRate,
       totalRate: totalRate
     });
@@ -89,6 +96,7 @@ Page({
   _buildCalendar() {
     const { habitId, calYear, calMonth } = this.data;
     const habitCheckins = store.getCheckins().filter(c => c.habitId === habitId);
+    const habit = store.getHabits().find(h => h.id === habitId);
     const today = store.todayStr();
     const prefix = calYear + '-' + String(calMonth).padStart(2, '0') + '-';
 
@@ -118,7 +126,8 @@ Page({
         dateStr: dateStr,
         level: level,
         isToday: dateStr === today,
-        hasNote: habitCheckins.some(c => c.date === dateStr && c.note)
+        hasNote: habitCheckins.some(c => c.date === dateStr && c.note),
+        isNotDue: habit ? !store.isDueDay(habit, dateStr) : false
       });
     }
 

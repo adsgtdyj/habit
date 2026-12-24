@@ -186,7 +186,7 @@ console.log('\n=== D. 首页页面逻辑 ===');
   check('D2 未打卡习惯 checkedToday=false', hs && hs.checkedToday === false);
   const hw = page.data.habits.find(h => h.id === 'h_weight');
   check('D3 已打卡习惯 checkedToday=true', hw && hw.checkedToday === true);
-  check('D4 uncheckedCount=1', page.data.uncheckedCount === 1, 'got ' + page.data.uncheckedCount);
+  check('D4 uncheckedCount=0（今天周四，周制习惯不该打卡不算欠账）', page.data.uncheckedCount === 0, 'got ' + page.data.uncheckedCount);
   check('D5 未打卡习惯的 lastNote 用真实日期标签', hs && hs.lastNote.indexOf('上次记') === 0, 'got ' + (hs && hs.lastNote));
   check('D6 已打卡习惯 lastNote 为 今日记', hw && hw.lastNote.indexOf('今日记') === 0, 'got ' + (hw && hw.lastNote));
 }
@@ -276,7 +276,7 @@ console.log('\n=== F. 日历 level 计算 ===');
   const y1 = findDay(d(-1));
   check('F2 1/5 打卡 → level1', y1 && y1.level === 1, y1 && 'level=' + y1.level);
   const y2 = findDay(d(-2));
-  check('F3 3/5 打卡 → level2', y2 && y2.level === 2, y2 && 'level=' + y2.level);
+  check('F3 3/4(应打卡) 打卡 → level3', y2 && y2.level === 3, y2 && 'level=' + y2.level);
   check('F4 今天 isToday=true', today && today.isToday === true);
   check('F5 本月打卡条数统计=9', page.data.totalCheckins === 9, 'got ' + page.data.totalCheckins);
 }

@@ -364,34 +364,84 @@ function deleteCheckin(checkinId) {
   return saveToServer();
 }
 
+// ----- 频率：某天是否「应打卡」 -----
+// frequency: daily 每天 / weekdays 工作日(周一至周五) / custom 自定义 weekdays(1=周一)
+// 返回 true = 这天该打卡（日历/统计/提醒按此判定）；false = 不应打卡（日历置灰，但当天仍可打卡）
+function isDueDay(habit, dateStr) {
+  if (!habit) return false;
+  const freq = habit.frequency || 'daily';
+  if (freq === 'weekdays') {
+    const wd = new Date(dateStr).getDay(); // 0=周日,1..6=周一..周六
+    return wd >= 1 && wd <= 5;
+  }
+  if (freq === 'custom') {
+    const wds = Array.isArray(habit.weekdays) ? habit.weekdays : [];
+    if (wds.length === 0) return true; // 未选星期视为每天
+    const wd = new Date(dateStr).getDay(); // 0=周日 → 转 7
+    const w = wd === 0 ? 7 : wd;
+    return wds.indexOf(w) !== -1;
+  }
+  return true; // daily
+}
+
+// 某日期区间内习惯的「应打卡天数」（按频率算，排除创建之前的日子）
+function dueCountInRange(habit, startStr, endStr) {
+  if (!habit) return 0;
+  const created = habit.createdAt || startStr;
+  let start = startStr;
+  if (created > start) start = created.slice(0, 10);
+  if (start > endStr) return 0;
+  let n = 0;
+  const d = new Date(start + 'T00:00:00');
+  const end = new Date(endStr + 'T00:00:00');
+  while (d <= end) {
+    const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (isDueDay(habit, ds)) n++;
+    d.setDate(d.getDate() + 1);
+  }
+  return n;
+}
+
 // ----- Streak -----
 function calcStreak(habitId) {
   if (!data) return 0;
+  const habit = data.habits.find(h => h.id === habitId);
   let streak = 0;
   const t = todayStr();
   const checkedToday = data.checkins.some(c => c.habitId === habitId && c.date === t);
   let cursor = checkedToday ? t : prevDay(t);
-  while (data.checkins.some(c => c.habitId === habitId && c.date === cursor)) {
-    streak++;
-    cursor = prevDay(cursor);
+  // 频率感知：扫描时跳过「不应打卡」的日子，但那天若打卡了也算（用户自愿打的）
+  while (true) {
+    const hit = data.checkins.some(c => c.habitId === habitId && c.date === cursor);
+    if (hit) { streak++; cursor = prevDay(cursor); continue; }
+    if (habit && !isDueDay(habit, cursor)) { cursor = prevDay(cursor); continue; }
+    break;
   }
   return streak;
 }
 
 function getLongestStreak(habitId) {
   if (!data) return 0;
+  const habit = data.habits.find(h => h.id === habitId);
   const dates = [...new Set(
     data.checkins.filter(c => c.habitId === habitId).map(c => c.date)
   )].sort();
   if (dates.length === 0) return 0;
   let max = 1, cur = 1;
   for (let i = 1; i < dates.length; i++) {
-    if (prevDay(dates[i]) === dates[i - 1]) {
-      cur++;
-      max = Math.max(max, cur);
-    } else {
-      cur = 1;
+    // 从上一打卡日往后走：中间只允许「不应打卡」的假期；遇到应打卡却没打的日 → 断
+    let cursor = dates[i - 1];
+    let broken = false;
+    const end = dates[i];
+    while (true) {
+      const next = new Date(new Date(cursor + 'T00:00:00').getTime() + 86400000);
+      cursor = next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0') + '-' + String(next.getDate()).padStart(2, '0');
+      if (cursor >= end) break;
+      if (habit && !isDueDay(habit, cursor)) continue;
+      broken = true; break;
     }
+    if (!broken) { cur++; max = Math.max(max, cur); }
+    else { cur = 1; }
   }
   return max;
 }
@@ -656,6 +706,7 @@ module.exports = {
   getData, getHabits, getCheckins, getSettings, getChatHistory,
   addHabit, updateHabit, deleteHabit,
   isCheckedInToday, toggleCheckin, addCheckin, deleteCheckin,
+  isDueDay, dueCountInRange,
   calcStreak, getLongestStreak, getMaxStreak,
   updateSettings,
   resetData, importData,

@@ -75,7 +75,8 @@ Page({
     const history = store.getChatHistory();
     const habits = store.getHabits();
     const settings = store.getSettings();
-    const unchecked = habits.filter(h => !store.isCheckedInToday(h.id)).length;
+    const today = store.todayStr();
+    const unchecked = habits.filter(h => store.isDueDay(h, today) && !store.isCheckedInToday(h.id)).length;
 
     const messages = history.map(msg => ({
       role: msg.role === 'user' ? 'user' : 'assistant',

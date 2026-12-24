@@ -125,10 +125,12 @@ Page({
       iconClass: store.habitIconClass(h.icon),
       streak: store.calcStreak(h.id),
       checkedToday: store.isCheckedInToday(h.id),
+      dueToday: store.isDueDay(h, today),
       lastNote: this._getLastNote(h.id)
     }));
     const maxStreak = Math.max(0, ...enriched.map(h => h.streak));
-    const unchecked = enriched.filter(h => !h.checkedToday).length;
+    // 未打卡数只数「今天应打卡」的习惯（频率为工作日/自定义的习惯今天不该打卡就不算欠账）
+    const unchecked = enriched.filter(h => h.dueToday && !h.checkedToday).length;
     const reminderHabits = habits.filter(h => h.reminder);
     const reminderText = reminderHabits.length > 0
       ? reminderHabits.map(h => h.reminder + ' ' + h.name).join(' · ')
@@ -390,7 +392,7 @@ Page({
     const nowHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     const habits = store.getHabits();
     const due = habits
-      .filter(h => h.reminder && h.reminder <= nowHM && !store.isCheckedInToday(h.id))
+      .filter(h => h.reminder && h.reminder <= nowHM && !store.isCheckedInToday(h.id) && store.isDueDay(h, today))
       .map(h => ({
         id: h.id,
         name: h.name,

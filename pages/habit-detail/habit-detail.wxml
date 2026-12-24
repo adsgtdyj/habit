@@ -21,7 +21,7 @@
         <view class="data-row"><text class="data-label">累计打卡</text><text class="data-value">{{total}} 天</text></view>
         <view class="data-row"><text class="data-label">当前连胜</text><text class="data-value">{{streak}} 天</text></view>
         <view class="data-row"><text class="data-label">最长连续</text><text class="data-value">{{maxStreak}} 天</text></view>
-        <view class="data-row"><text class="data-label">本月完成</text><text class="data-value">{{monthCheckins}}/{{daysInMonth}} ({{monthRate}}%)</text></view>
+        <view class="data-row"><text class="data-label">本月完成</text><text class="data-value">{{monthCheckins}}/{{monthDue}} ({{monthRate}}%)</text></view>
         <view class="data-row"><text class="data-label">总完成率</text><text class="data-value">{{totalRate}}%</text></view>
       </view>
 
@@ -50,7 +50,7 @@
           <view
             wx:for="{{days}}"
             wx:key="index"
-            class="cal-day {{item.isEmpty ? 'empty' : ''}} level{{item.level}} {{item.isToday ? 'today' : ''}} {{item.hasNote ? 'has-note' : ''}} {{item.dateStr === noteDate ? 'selected' : ''}}"
+            class="cal-day {{item.isEmpty ? 'empty' : ''}} level{{item.level}} {{item.isToday ? 'today' : ''}} {{item.hasNote ? 'has-note' : ''}} {{item.isNotDue ? 'not-due' : ''}} {{item.dateStr === noteDate ? 'selected' : ''}}"
             data-date="{{item.dateStr}}"
             bindtap="onDayTap">{{item.day}}</view>
         </view>

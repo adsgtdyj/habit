@@ -58,12 +58,12 @@ Page({
     const cutoff = thirtyDaysAgo.getFullYear() + '-' +
       String(thirtyDaysAgo.getMonth() + 1).padStart(2, '0') + '-' +
       String(thirtyDaysAgo.getDate()).padStart(2, '0');
+    // 近 30 天窗口（含今天）：分子 = 窗口内该习惯打卡数；分母 = 窗口内「应打卡天数」（按频率）
+    // 频率：daily 每天 / weekdays 周一至周五 / custom 自定义星期；创建之前的日子不算
     const habitRates = habits.map(h => {
       const hc = checkins.filter(c => c.habitId === h.id && c.date >= cutoff);
-      const createdAt = h.createdAt || today;
-      const daysSince = Math.max(1, Math.ceil((new Date() - new Date(createdAt)) / 86400000));
-      const possible = Math.min(30, daysSince);
-      const rate = possible > 0 ? Math.round(hc.length / possible * 100) : 0;
+      const possible = Math.max(0, store.dueCountInRange(h, cutoff, today));
+      const rate = possible > 0 ? Math.min(100, Math.round(hc.length / possible * 100)) : 0;
       return {
         id: h.id,
         name: h.name,
@@ -74,12 +74,17 @@ Page({
       };
     });
 
-    const insights = this._buildInsights(habits, checkins, habitRates, weekDays, weekRate, longestStreak);
-    const itemStats = this._buildItemStats(habits, checkins);
+    // 全局近30天完成率：分母 = 各习惯30天应打卡天数之和，分子 = 30天打卡数之和
+    const winTotal = checkins.filter(c => c.date >= cutoff).length;
+    const winPossible = habits.reduce((s, h) => s + Math.max(0, store.dueCountInRange(h, cutoff, today)), 0);
+    const thirtyRate = winPossible > 0 ? Math.min(100, Math.round(winTotal / winPossible * 100)) : 0;
+
+    const insights = this._buildInsights(habits, checkins, habitRates, weekDays, weekRate, longestStreak, cutoff);
+    const itemStats = this._buildItemStats(habits, checkins, cutoff);
 
     this.setData({
       loading: false,
-      weekRate: weekRate + '%',
+      weekRate: thirtyRate + '%',
       longestStreak: longestStreak,
       totalCheckins: checkins.length,
       monthCheckins: monthCount,
@@ -91,8 +96,8 @@ Page({
     });
   },
 
-  // 统计每个习惯下 plan.items 各项被勾选的次数
-  _buildItemStats(habits, checkins) {
+  // 统计每个习惯下 plan.items 各项被勾选的次数（仅近30天）
+  _buildItemStats(habits, checkins, cutoff) {
     const result = [];
     habits.forEach(h => {
       const items = (h.plan && Array.isArray(h.plan.items)) ? h.plan.items : [];
@@ -102,6 +107,7 @@ Page({
       let total = 0;
       checkins.forEach(c => {
         if (c.habitId !== h.id) return;
+        if (cutoff && c.date < cutoff) return;
         if (Array.isArray(c.selectedItems)) {
           c.selectedItems.forEach(si => {
             if (counts.hasOwnProperty(si.text)) counts[si.text]++;
@@ -127,7 +133,7 @@ Page({
     return result;
   },
 
-  _buildInsights(habits, checkins, habitRates, weekDays, weekRate, longestStreak) {
+  _buildInsights(habits, checkins, habitRates, weekDays, weekRate, longestStreak, cutoff) {
     const list = [];
     if (!habits.length) {
       list.push({ hl: '', text: '还没有习惯，去首页添加一个开始打卡，看板才有数据可分析。' });
@@ -147,29 +153,45 @@ Page({
       list.push({ hl: worst.name, text: `完成率只有 ${worst.pct}，可以把目标拆得再小一点，先把节奏稳住。` });
     }
 
-    // 2) 工作日 vs 周末打卡对比
-    const weekdayCount = weekDays.filter(d => d.label !== '六' && d.label !== '日').reduce((s, d) => s + d.count, 0);
-    const weekendCount = weekDays.filter(d => d.label === '六' || d.label === '日').reduce((s, d) => s + d.count, 0);
-    const weekdayAvg = weekdayCount / 5;
-    const weekendAvg = weekendCount / 2;
+    // 2) 工作日 vs 周末打卡对比（近30天全部数据：日均打卡量 = 该类日子总打卡数 ÷ 该类日子数）
+    const winCheckins = cutoff ? checkins.filter(c => c.date >= cutoff) : checkins;
+    // 统计近30天里真正经历过的「工作日天数」与「周末天数」（按日历，不是按有没有打卡）
+    const todayStr = store.todayStr();
+    let wdDayCnt = 0, weDayCnt = 0;
+    {
+      const d0 = new Date((cutoff || todayStr) + 'T00:00:00');
+      const dEnd = new Date(todayStr + 'T00:00:00');
+      while (d0 <= dEnd) {
+        const w = d0.getDay();
+        if (w === 0 || w === 6) weDayCnt++; else wdDayCnt++;
+        d0.setDate(d0.getDate() + 1);
+      }
+    }
+    let wdTotal = 0, weTotal = 0;
+    winCheckins.forEach(c => {
+      const w = new Date(c.date + 'T00:00:00').getDay();
+      if (w === 0 || w === 6) weTotal++; else wdTotal++;
+    });
+    const weekdayAvg = wdDayCnt > 0 ? wdTotal / wdDayCnt : 0;
+    const weekendAvg = weDayCnt > 0 ? weTotal / weDayCnt : 0;
     if (weekdayAvg > 0 || weekendAvg > 0) {
       if (weekendAvg > weekdayAvg * 1.3 && weekendAvg > 0) {
-        list.push({ hl: '周末', text: '打卡明显比工作日多，工作日容易掉队，试着把动作放到早上或固定时段。' });
+        list.push({ hl: '周末', text: '打卡比工作日多，工作日容易掉队，试着把动作放到早上或固定时段。' });
       } else if (weekdayAvg > weekendAvg * 1.3 && weekdayAvg > 0) {
         list.push({ hl: '工作日', text: '节奏稳，周末反而容易松懈，周末给自己留一个最低目标就够。' });
       }
     }
 
-    // 3) 本周整体表现
+    // 3) 近30天整体表现
     if (list.length < 3) {
       if (weekRate >= 80) {
-        list.push({ hl: '', text: `这周完成率 ${weekRate}%，这周节奏还在。` });
+        list.push({ hl: '', text: `近 30 天完成率 ${weekRate}%，这节奏还在。` });
       } else if (weekRate >= 50) {
-        list.push({ hl: '', text: `本周完成率 ${weekRate}%，中规中矩，挑一个最想拿下的习惯今天先打上。` });
+        list.push({ hl: '', text: `近 30 天完成率 ${weekRate}%，中规中矩，挑一个最想拿下的习惯今天先打上。` });
       } else if (weekRate > 0) {
-        list.push({ hl: '', text: `本周完成率只有 ${weekRate}%，别追求全打，把 1-2 个核心习惯做完就是胜利。` });
+        list.push({ hl: '', text: `近 30 天完成率只有 ${weekRate}%，别追求全打，把 1-2 个核心习惯做完就是胜利。` });
       } else {
-        list.push({ hl: '', text: '这周还没打卡记录，挑一个习惯，先打一次。' });
+        list.push({ hl: '', text: '近 30 天还没打卡记录，挑一个习惯，先打一次。' });
       }
     }
 

@@ -47,12 +47,6 @@
           <view class="streak-arrow">›</view>
         </view>
 
-        <!-- AI建议卡片 -->
-        <view class="ai-advice-card">
-          <view class="advice-icon"></view>
-          <text class="advice-text">{{greeting}}，今天打算先干哪件？</text>
-        </view>
-
         <!-- 提醒卡片 -->
         <view class="reminder-card">
           <view class="remind-icon"></view>
@@ -82,7 +76,7 @@
             </view>
             <view class="last-note">{{item.lastNote}}</view>
             <view class="card-actions">
-              <view class="checkin-btn {{item.checkedToday ? 'done' : 'pending'}}"
+              <view class="checkin-btn {{item.checkedToday ? 'done' : (item.dueToday ? 'pending' : 'off')}}"
                 catchtap="onQuickCheckin" data-id="{{item.id}}">
                 {{item.checkedToday ? '已打卡' : '打卡'}}
               </view>
