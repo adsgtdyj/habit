@@ -34,6 +34,14 @@ function d(offsetDays) {
   return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
 }
 
+
+function isDue(h, dateStr) {
+  const wd = new Date(dateStr + 'T00:00:00').getDay();
+  if (h.frequency === 'weekdays') return wd >= 1 && wd <= 5;
+  if (h.frequency === 'custom') { const w = wd === 0 ? 7 : wd; return (h.weekdays||[]).indexOf(w) !== -1; }
+  return true;
+}
+
 const HABITS = [
   { id: 'h_strength', name: '力量训练', icon: 'fitness', color: '#6366f1', frequency: 'custom', weekdays: [1, 3, 5], reminder: '18:30',
     plan: { items: [{ text: '推日', color: '#6366f1' }, { text: '拉日', color: '#8b5cf6' }] }, createdAt: d(-60) },
@@ -90,7 +98,7 @@ console.log('\n=== A. 连续天数 & 日期算法 ===');
   delete require.cache[storePath];
   const s3 = require(storePath);
   s3.loadFromCache();
-  check('A3 中间断一天 → streak=1', s3.calcStreak('h_strength') === 1, 'got ' + s3.calcStreak('h_strength'));
+  check('A3 断档按频率判定（周四不该打卡→跳过，streak=2）', s3.calcStreak('h_strength') === 2, 'got ' + s3.calcStreak('h_strength'));
 
   // A4: 最长连续（跨月）
   seedData([
@@ -186,7 +194,7 @@ console.log('\n=== D. 首页页面逻辑 ===');
   check('D2 未打卡习惯 checkedToday=false', hs && hs.checkedToday === false);
   const hw = page.data.habits.find(h => h.id === 'h_weight');
   check('D3 已打卡习惯 checkedToday=true', hw && hw.checkedToday === true);
-  check('D4 uncheckedCount=0（今天周四，周制习惯不该打卡不算欠账）', page.data.uncheckedCount === 0, 'got ' + page.data.uncheckedCount);
+  check('D4 uncheckedCount 只数今天应打卡的', page.data.uncheckedCount === (isDue(HABITS[0], d(0)) ? 1 : 0), 'got ' + page.data.uncheckedCount + ' isDue=' + isDue(HABITS[0], d(0)));
   check('D5 未打卡习惯的 lastNote 用真实日期标签', hs && hs.lastNote.indexOf('上次记') === 0, 'got ' + (hs && hs.lastNote));
   check('D6 已打卡习惯 lastNote 为 今日记', hw && hw.lastNote.indexOf('今日记') === 0, 'got ' + (hw && hw.lastNote));
 }
@@ -276,7 +284,7 @@ console.log('\n=== F. 日历 level 计算 ===');
   const y1 = findDay(d(-1));
   check('F2 1/5 打卡 → level1', y1 && y1.level === 1, y1 && 'level=' + y1.level);
   const y2 = findDay(d(-2));
-  check('F3 3/4(应打卡) 打卡 → level3', y2 && y2.level === 3, y2 && 'level=' + y2.level);
+  const dueCount2 = habits5.reduce((acc,h)=>acc+(isDue(h, d(-2))?1:0),0); const rate2=3/dueCount2; const exp2 = rate2>0.66?3:(rate2>0.33?2:1); check('F3 3/'+dueCount2+'(应打卡) → level'+exp2, y2 && y2.level === exp2, y2 && 'level=' + y2.level);
   check('F4 今天 isToday=true', today && today.isToday === true);
   check('F5 本月打卡条数统计=9', page.data.totalCheckins === 9, 'got ' + page.data.totalCheckins);
 }

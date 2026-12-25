@@ -65,9 +65,11 @@ Page({
     const monthPrefix = calYear + '-' + String(calMonth).padStart(2, '0');
     const monthCheckins = habitCheckins.filter(c => c.date.startsWith(monthPrefix)).length;
     const daysInMonth = new Date(calYear, calMonth, 0).getDate();
-    // 本月完成率：分母 = 本月应打卡天数 + 非应打卡但已打卡的天数
+    // 本月完成率：分母 = 本月应打卡天数（截至今天，不含未来天）+ 非应打卡但已打卡的天数
     const monthStart = monthPrefix + '-01';
-    const monthEnd = monthPrefix + '-' + String(daysInMonth).padStart(2, '0');
+    const monthLastDay = monthPrefix + '-' + String(daysInMonth).padStart(2, '0');
+    // 本月还没过完时，分母只算到「今天」，否则未来天数会把完成率往下压
+    const monthEnd = monthLastDay > today ? today : monthLastDay;
     const monthDueRaw = store.dueCountInRange(habit, monthStart, monthEnd);
     const monthOff = new Set(habitCheckins.filter(c => c.date.startsWith(monthPrefix) && !store.isDueDay(habit, c.date)).map(c => c.date)).size;
     const monthDue = monthDueRaw + monthOff;

@@ -14,6 +14,10 @@ Page({
     totalCheckins: 0,
     monthCheckins: 0,
     activeHabits: 0,
+    winTotal: 0,
+    totalStreak: 0,
+    weekTotal: 0,
+    weekAvg: '0',
     weekDays: [],
     habitRates: [],
     insights: [],
@@ -94,6 +98,11 @@ Page({
     const insights = this._buildInsights(habits, checkins, habitRates, weekDays, weekRate, longestStreak, cutoff);
     const itemStats = this._buildItemStats(habits, checkins, cutoff);
 
+    // 当前连胜（各习惯当前连胜的最大值）
+    let totalStreak = 0;
+    habits.forEach(h => { const s = store.calcStreak(h.id); if (s > totalStreak) totalStreak = s; });
+    const weekAvg = (weekTotal / 7).toFixed(1).replace(/\.0$/, '');
+
     this.setData({
       loading: false,
       weekRate: thirtyRate + '%',
@@ -101,6 +110,10 @@ Page({
       totalCheckins: checkins.length,
       monthCheckins: monthCount,
       activeHabits: habits.length,
+      winTotal: winTotal,
+      totalStreak: totalStreak,
+      weekTotal: weekTotal,
+      weekAvg: weekAvg,
       weekDays: weekDays,
       habitRates: habitRates,
       insights: insights,

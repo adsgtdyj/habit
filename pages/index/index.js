@@ -37,7 +37,7 @@ Page({
     totalStreak: 0,
     uncheckedCount: 0,
     reminderText: '',
-    reminderList: [],
+    reminderNext: null,
     dragId: '',
     habits: [],
     showEmpty: false,
@@ -134,17 +134,26 @@ Page({
     // 未打卡数只数「今天应打卡」的习惯（频率为工作日/自定义的习惯今天不该打卡就不算欠账）
     const unchecked = enriched.filter(h => h.dueToday && !h.checkedToday).length;
     const reminderHabits = habits.filter(h => h.reminder);
-    // 结构化提醒：按时间排序，每行「icon + 时间 + 习惯名」，替代原来一长串的拼接
-    const reminderList = reminderHabits
-      .slice()
-      .sort((a, b) => String(a.reminder).localeCompare(String(b.reminder)))
-      .map(h => ({
-        id: h.id,
-        name: h.name,
-        reminder: h.reminder,
-        iconClass: store.habitIconClass(h.icon),
-        color: h.color || '#6366f1'
-      }));
+    // 精简提醒：卡片只显示「最近一条要打的」——
+    //   · 已到点还没打的 → 优先显示（取最早那条）
+    //   · 都没到点 → 显示时间最近的下一条
+    //   · 今天不该打卡的习惯不参与提醒
+    const now = new Date();
+    const nowHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const dueReminders = reminderHabits
+      .filter(h => store.isDueDay(h, today) && !store.isCheckedInToday(h.id))
+      .sort((a, b) => String(a.reminder).localeCompare(String(b.reminder)));
+    const overdue = dueReminders.filter(h => String(h.reminder) <= nowHM);
+    const upcoming = dueReminders.filter(h => String(h.reminder) > nowHM);
+    // 有已到点的 → 取最早那条（最该去打）；没有 → 取下一条最近的
+    const nextReminder = overdue.length > 0 ? overdue[0] : (upcoming.length > 0 ? upcoming[0] : null);
+    const reminderNext = nextReminder ? {
+      id: nextReminder.id,
+      name: nextReminder.name,
+      reminder: nextReminder.reminder,
+      overdue: overdue.length > 0,
+      iconClass: store.habitIconClass(nextReminder.icon)
+    } : null;
     const reminderText = reminderHabits.length > 0
       ? reminderHabits.map(h => h.reminder + ' ' + h.name).join(' · ')
       : '暂无提醒';
@@ -158,7 +167,7 @@ Page({
       totalStreak: maxStreak,
       uncheckedCount: unchecked,
       reminderText: reminderText,
-      reminderList: reminderList,
+      reminderNext: reminderNext,
       showEmpty: habits.length === 0
     });
     this._maybeShowReminderPrompt();

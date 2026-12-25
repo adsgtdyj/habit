@@ -47,16 +47,14 @@
           <view class="streak-arrow">›</view>
         </view>
 
-        <!-- 提醒卡片 -->
+        <!-- 提醒卡片（精简：只显示最近一条要打的，一行） -->
         <view class="reminder-card">
           <view class="remind-icon"></view>
           <view class="remind-info">
             <view class="remind-title">今日提醒</view>
-            <view class="remind-list" wx:if="{{reminderList.length > 0}}">
-              <view class="remind-row" wx:for="{{reminderList}}" wx:key="id">
-                <text class="remind-row-time">{{item.reminder}}</text>
-                <text class="remind-row-name">{{item.name}}</text>
-              </view>
+            <view class="remind-time" wx:if="{{reminderNext}}">
+              {{reminderNext.reminder}} {{reminderNext.name}}
+              <text class="remind-overdue" wx:if="{{reminderNext.overdue}}">该打卡了</text>
             </view>
             <view class="remind-time" wx:else>暂无提醒</view>
             <view class="remind-sub">还有 {{uncheckedCount}} 个习惯未打卡</view>

@@ -9,21 +9,22 @@
         <view class="header-sub">用数据驱动好习惯</view>
       </view>
 
-      <!-- KPI 3 卡横排 -->
+      <!-- KPI 3 卡横排（三卡都有副数据） -->
       <view class="kpi-row">
         <view class="kpi-card">
           <view class="kpi-num green">{{weekRate}}</view>
           <view class="kpi-label">近30天完成率</view>
+          <view class="kpi-trend">30天打卡 {{winTotal}} 次</view>
         </view>
         <view class="kpi-card">
           <view class="kpi-num orange">{{longestStreak}}</view>
           <view class="kpi-label">最长连续天数</view>
-          <view class="kpi-trend">累计 {{totalCheckins}} 次</view>
+          <view class="kpi-trend">当前连胜 {{totalStreak}} 天</view>
         </view>
         <view class="kpi-card">
-          <view class="kpi-num purple">{{totalCheckins}}</view>
-          <view class="kpi-label">累计打卡</view>
-          <view class="kpi-trend">本月 {{monthCheckins}} 次</view>
+          <view class="kpi-num purple">{{weekTotal}}</view>
+          <view class="kpi-label">近7天打卡</view>
+          <view class="kpi-trend">日均 {{weekAvg}} 次</view>
         </view>
       </view>
 
